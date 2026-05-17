@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لمسة شرقية – مطعم راقٍ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #06080f;
+      --bg2:     #0b0f1a;
+      --bg3:     #111624;
+      --bg4:     #161c2e;
+      --accent:  #e2a84b;
+      --accent2: #f0c87a;
+      --teal:    #2dd4bf;
+      --text:    #eef0f8;
+      --muted:   #7c8499;
+      --border:  rgba(226,168,75,.15);
+      --glass:   rgba(255,255,255,.04);
+      --r:       14px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+    /* ─── SCROLL PROGRESS ─── */
+    #prog {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--teal));
+      z-index: 2000; transition: width .1s linear;
+    }
+
+    /* ─── PARTICLES ─── */
+    #particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .particle {
+      position: absolute; border-radius: 50%; opacity: 0;
+      animation: floatUp var(--dur, 12s) var(--delay, 0s) infinite ease-in-out;
+    }
+    @keyframes floatUp {
+      0%   { opacity: 0; transform: translateY(100vh) scale(.4); }
+      10%  { opacity: var(--op, .25); }
+      90%  { opacity: var(--op, .25); }
+      100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.3rem 5%; transition: all .45s cubic-bezier(.4,0,.2,1);
+    }
+    nav.scrolled {
+      background: rgba(6,8,15,.92); backdrop-filter: blur(18px) saturate(180%);
+      box-shadow: 0 1px 0 rgba(226,168,75,.12), 0 8px 32px rgba(0,0,0,.5);
+      padding: .9rem 5%;
+    }
+    .logo { font-size: 1.65rem; font-weight: 900; letter-spacing: -.5px; }
+    .logo em { font-style: normal; color: var(--accent); }
+    .logo span { color: var(--text); font-weight: 300; }
+    nav ul { list-style: none; display: flex; gap: 2.5rem; align-items: center; }
+    nav a { text-decoration: none; color: var(--muted); font-size: .88rem; font-weight: 500; letter-spacing: .3px; transition: color .3s; position: relative; }
+    nav a::after { content: ''; position: absolute; bottom: -5px; left: 0; right: 0; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .4s; }
+    nav a:hover { color: var(--text); }
+    nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+    .nav-cta {
+      background: transparent; border: 1.5px solid var(--accent);
+      color: var(--accent) !important; padding: .52rem 1.4rem;
+      border-radius: 30px; font-weight: 600; font-size: .84rem !important;
+      transition: background .3s, color .3s, box-shadow .3s !important;
+    }
+    .nav-cta::after { display: none !important; }
+    .nav-cta:hover { background: var(--accent) !important; color: var(--bg) !important; box-shadow: 0 0 20px rgba(226,168,75,.4); }
+
+    /* ─── HERO ─── */
+    #hero {
+      position: relative; height: 100vh; min-height: 700px;
+      display: flex; align-items: center; justify-content: center; text-align: center;
+      overflow: hidden;
+    }
+    .hero-video-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1800&q=85') center/cover no-repeat;
+      transform: scale(1.08);
+      animation: heroZoom 14s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    @keyframes heroZoom {
+      from { transform: scale(1.08); }
+      to   { transform: scale(1.18); }
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 100%, rgba(226,168,75,.12) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(6,8,15,.5) 0%, rgba(6,8,15,.7) 50%, rgba(6,8,15,1) 100%);
+    }
+    .hero-content { position: relative; z-index: 1; max-width: 820px; padding: 0 1.5rem; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: .5rem;
+      border: 1px solid var(--border); background: var(--glass);
+      backdrop-filter: blur(8px);
+      color: var(--accent); font-size: .74rem; letter-spacing: 3px;
+      padding: .4rem 1.3rem; border-radius: 30px; margin-bottom: 1.8rem;
+      animation: fadeDown .8s .2s both;
+    }
+    .hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+    .hero-content h1 {
+      font-size: clamp(3rem, 6.5vw, 5.5rem); font-weight: 900; line-height: 1.1;
+      margin-bottom: 1.3rem;
+      animation: fadeUp .9s .35s both;
+    }
+    .hero-content h1 .line2 { display: block; }
+    .accent-word { color: var(--accent); }
+    .hero-sub {
+      font-size: 1.1rem; color: var(--muted); line-height: 1.9;
+      margin-bottom: 2.5rem; font-weight: 300; max-width: 560px; margin-inline: auto;
+      animation: fadeUp .9s .5s both;
+    }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; animation: fadeUp .9s .65s both; }
+    .btn-solid {
+      background: var(--accent); color: var(--bg); padding: .9rem 2.4rem;
+      border-radius: 30px; font-size: 1rem; font-weight: 700; text-decoration: none;
+      transition: background .3s, transform .25s, box-shadow .3s;
+      box-shadow: 0 8px 32px rgba(226,168,75,.35);
+      position: relative; overflow: hidden;
+    }
+    .btn-solid::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,.2) 50%, transparent 100%);
+      transform: translateX(-100%); transition: transform .5s;
+    }
+    .btn-solid:hover::after { transform: translateX(100%); }
+    .btn-solid:hover { background: var(--accent2); transform: translateY(-3px); box-shadow: 0 14px 40px rgba(226,168,75,.45); }
+    .btn-ghost {
+      border: 1.5px solid rgba(238,240,248,.2); color: var(--text);
+      padding: .9rem 2.4rem; border-radius: 30px; font-size: 1rem;
+      font-weight: 500; text-decoration: none;
+      backdrop-filter: blur(4px); background: rgba(255,255,255,.04);
+      transition: border-color .3s, transform .25s, background .3s;
+    }
+    .btn-ghost:hover { border-color: var(--accent); transform: translateY(-3px); background: rgba(226,168,75,.06); }
+
+    .hero-scroll {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      color: var(--muted); font-size: .7rem; letter-spacing: 3px; text-transform: uppercase;
+      animation: fadeIn 1s 1.2s both;
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(180deg, var(--accent), transparent);
+      animation: scrollLine 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollLine { 0%,100%{opacity:1;transform:scaleY(1) translateY(0)} 50%{opacity:.3;transform:scaleY(.5) translateY(8px)} }
+
+    /* ─── MARQUEE ─── */
+    .marquee-wrap { background: var(--accent); overflow: hidden; padding: .8rem 0; }
+    .marquee-track {
+      display: flex; width: max-content;
+      animation: marquee 25s linear infinite;
+    }
+    .marquee-track span {
+      padding: 0 2.5rem; color: var(--bg); font-size: .82rem; font-weight: 700;
+      letter-spacing: 2px; white-space: nowrap; text-transform: uppercase;
+      display: flex; align-items: center; gap: .8rem;
+    }
+    .marquee-track span::after { content: '✦'; }
+    @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+    /* ─── STATS ─── */
+    #stats { background: var(--bg2); padding: 5rem 5%; }
+    .stats-grid {
+      max-width: 960px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden;
+    }
+    .stat-item {
+      background: var(--bg2); padding: 2.5rem 1.5rem; text-align: center;
+      transition: background .4s;
+    }
+    .stat-item:hover { background: var(--bg3); }
+    .stat-num {
+      font-size: 3rem; font-weight: 900; line-height: 1;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-suffix { font-size: 1.6rem; }
+    .stat-label { font-size: .8rem; color: var(--muted); margin-top: .6rem; letter-spacing: 1px; }
+    .stat-divider { width: 24px; height: 2px; background: var(--accent); margin: .6rem auto; opacity: .4; }
+
+    /* ─── SECTION HEADER ─── */
+    .sh { text-align: center; margin-bottom: 4rem; }
+    .sh-tag { display: inline-block; color: var(--accent); font-size: .72rem; letter-spacing: 4px; text-transform: uppercase; margin-bottom: .9rem; }
+    .sh h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); font-weight: 800; }
+    .sh p { color: var(--muted); font-size: 1rem; max-width: 480px; margin: .7rem auto 0; line-height: 1.8; font-weight: 300; }
+    .sh-line { display: flex; align-items: center; justify-content: center; gap: .7rem; margin-top: 1.2rem; }
+    .sh-line::before,.sh-line::after { content:''; flex:1; max-width:60px; height:1px; background:var(--border); }
+    .sh-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+    /* ─── MENU ─── */
+    #menu { padding: 7rem 5%; }
+    .menu-filters { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; margin-bottom: 3.5rem; }
+    .flt {
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); padding: .5rem 1.5rem; border-radius: 30px;
+      font-size: .85rem; font-family: inherit; cursor: pointer;
+      transition: all .3s; position: relative; overflow: hidden;
+    }
+    .flt::before {
+      content: ''; position: absolute; inset: 0; opacity: 0;
+      background: linear-gradient(135deg, rgba(226,168,75,.15), rgba(226,168,75,.05));
+      transition: opacity .3s;
+    }
+    .flt:hover::before,.flt.active::before { opacity: 1; }
+    .flt:hover,.flt.active { border-color: var(--accent); color: var(--accent); }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px,1fr)); gap: 1.5rem; max-width: 1200px; margin: 0 auto; }
+
+    .dish-card {
+      background: var(--bg2); border-radius: 18px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.05);
+      transition: transform .4s cubic-bezier(.4,0,.2,1), box-shadow .4s, border-color .4s;
+      opacity: 0; transform: translateY(28px);
+    }
+    .dish-card.show { opacity: 1; transform: none; }
+    .dish-card:hover { transform: translateY(-10px) scale(1.01); box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(226,168,75,.2); border-color: rgba(226,168,75,.25); }
+    .dish-img { position: relative; height: 210px; overflow: hidden; }
+    .dish-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.4,0,.2,1); filter: brightness(.9); }
+    .dish-card:hover .dish-img img { transform: scale(1.1); filter: brightness(1); }
+    .dish-img::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 60px;
+      background: linear-gradient(transparent, var(--bg2));
+    }
+    .dish-tag {
+      position: absolute; top: .9rem; right: .9rem;
+      background: var(--accent); color: var(--bg);
+      font-size: .65rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+      padding: .22rem .8rem; border-radius: 20px;
+    }
+    .dish-rating {
+      position: absolute; top: .9rem; left: .9rem;
+      background: rgba(6,8,15,.7); backdrop-filter: blur(6px);
+      color: var(--accent2); font-size: .75rem; font-weight: 700;
+      padding: .22rem .7rem; border-radius: 20px; display: flex; align-items: center; gap: .3rem;
+    }
+    .dish-body { padding: 1.3rem 1.5rem 1.5rem; }
+    .dish-name { font-size: 1.1rem; font-weight: 700; margin-bottom: .35rem; }
+    .dish-desc { font-size: .82rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.1rem; }
+    .dish-foot { display: flex; align-items: center; justify-content: space-between; }
+    .dish-price { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+    .dish-price small { font-size: .7rem; font-weight: 400; color: var(--muted); }
+    .add-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--bg3); border: 1px solid var(--border);
+      color: var(--accent); font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .3s; line-height: 1;
+    }
+    .add-btn:hover { background: var(--accent); color: var(--bg); transform: rotate(90deg) scale(1.2); border-color: var(--accent); }
+    .add-btn.added { background: var(--teal); border-color: var(--teal); color: var(--bg); transform: rotate(0) scale(1); }
+
+    /* ─── EXPERIENCE ─── */
+    #experience { padding: 7rem 5%; background: var(--bg2); }
+    .exp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; max-width: 1100px; margin: 0 auto; }
+    .exp-mosaic { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 220px 220px; gap: .9rem; }
+    .exp-mosaic img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; transition: transform .5s, filter .5s; filter: brightness(.85) saturate(.9); }
+    .exp-mosaic img:hover { transform: scale(1.04); filter: brightness(1) saturate(1.1); }
+    .exp-mosaic img:first-child { grid-row: span 2; border-radius: 16px; }
+    .exp-text .sh { text-align: right; }
+    .exp-text .sh-line { justify-content: flex-start; }
+    .feat-list { list-style: none; display: flex; flex-direction: column; gap: 1.1rem; }
+    .feat-item { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 1.2rem; background: var(--bg3); border-radius: 12px; border: 1px solid transparent; transition: border-color .3s, transform .3s; cursor: default; }
+    .feat-item:hover { border-color: var(--border); transform: translateX(-4px); }
+    .feat-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(226,168,75,.1); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+    .feat-text strong { display: block; font-size: .9rem; margin-bottom: .2rem; }
+    .feat-text p { font-size: .8rem; color: var(--muted); line-height: 1.6; }
+
+    /* ─── GALLERY ─── */
+    #gallery { padding: 7rem 5%; }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: 200px 200px;
+      gap: .9rem; max-width: 1200px; margin: 0 auto;
+    }
+    .g-item { overflow: hidden; border-radius: 14px; position: relative; cursor: pointer; }
+    .g-item:nth-child(1) { grid-column: span 2; grid-row: span 2; border-radius: 18px; }
+    .g-item img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s, filter .6s; filter: brightness(.8); }
+    .g-item:hover img { transform: scale(1.1); filter: brightness(1); }
+    .g-overlay {
+      position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(6,8,15,.85) 100%);
+      display: flex; align-items: flex-end; padding: 1rem 1.2rem;
+      opacity: 0; transition: opacity .4s;
+    }
+    .g-item:hover .g-overlay { opacity: 1; }
+    .g-label { font-size: .8rem; font-weight: 600; color: var(--accent); }
+
+    /* ─── CHEFS ─── */
+    #chefs { padding: 7rem 5%; background: var(--bg2); }
+    .chefs-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2rem; max-width: 1000px; margin: 0 auto; }
+    .chef-card {
+      background: var(--bg3); border-radius: 18px; padding: 2rem 1.5rem 1.8rem;
+      text-align: center; border: 1px solid rgba(255,255,255,.04);
+      transition: border-color .4s, transform .4s, box-shadow .4s;
+      position: relative; overflow: hidden;
+    }
+    .chef-card::before {
+      content: ''; position: absolute; inset: 0; opacity: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(226,168,75,.08), transparent 70%);
+      transition: opacity .4s;
+    }
+    .chef-card:hover::before { opacity: 1; }
+    .chef-card:hover { border-color: var(--border); transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+    .chef-avatar { width: 130px; height: 130px; border-radius: 50%; overflow: hidden; margin: 0 auto 1.2rem; border: 2px solid var(--border); transition: border-color .4s; position: relative; }
+    .chef-avatar::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid transparent; background: linear-gradient(var(--bg3), var(--bg3)) padding-box, linear-gradient(135deg, var(--accent), transparent) border-box; transition: opacity .4s; opacity: 0; }
+    .chef-card:hover .chef-avatar::after { opacity: 1; }
+    .chef-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .chef-name { font-size: 1.05rem; font-weight: 700; margin-bottom: .2rem; }
+    .chef-role { font-size: .78rem; color: var(--accent); font-weight: 500; margin-bottom: 1rem; letter-spacing: .5px; }
+    .chef-bar-wrap { margin-top: .8rem; display: flex; flex-direction: column; gap: .55rem; }
+    .chef-bar { display: flex; align-items: center; gap: .7rem; }
+    .chef-bar span { font-size: .72rem; color: var(--muted); white-space: nowrap; min-width: 70px; text-align: right; }
+    .bar-bg { flex: 1; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), var(--accent2)); width: 0; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+
+    /* ─── REVIEWS ─── */
+    #testimonials { padding: 7rem 5%; }
+    .reviews-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; max-width: 1100px; margin: 0 auto; }
+    .rev-card {
+      background: var(--bg2); border: 1px solid rgba(255,255,255,.04);
+      border-radius: 18px; padding: 1.8rem;
+      transition: border-color .4s, transform .4s, box-shadow .4s;
+      display: flex; flex-direction: column; gap: 1rem;
+      position: relative;
+    }
+    .rev-card::before { content: '"'; position: absolute; top: .8rem; left: 1.5rem; font-size: 5rem; color: var(--accent); opacity: .08; font-family: serif; line-height: 1; }
+    .rev-card:hover { border-color: var(--border); transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+    .rev-stars { color: var(--accent); font-size: .9rem; letter-spacing: 2px; }
+    .rev-text { font-size: .88rem; color: var(--muted); line-height: 1.85; font-weight: 300; flex: 1; }
+    .rev-author { display: flex; align-items: center; gap: .75rem; border-top: 1px solid rgba(255,255,255,.04); padding-top: 1rem; }
+    .rev-avatar { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 1.5px solid var(--border); }
+    .rev-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .rev-name { font-size: .88rem; font-weight: 600; }
+    .rev-loc { font-size: .72rem; color: var(--muted); }
+
+    /* ─── RESERVATION ─── */
+    #reservation { padding: 7rem 5%; background: var(--bg2); }
+    .res-wrap { max-width: 720px; margin: 0 auto; }
+    .form-card { background: var(--bg3); border: 1px solid rgba(255,255,255,.06); border-radius: 20px; padding: 2.5rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-bottom: 1.2rem; }
+    .fg { display: flex; flex-direction: column; gap: .45rem; }
+    .fg.full { grid-column: span 2; }
+    label { font-size: .78rem; color: var(--muted); font-weight: 500; letter-spacing: .3px; }
+    input, select, textarea {
+      background: var(--bg4); border: 1px solid rgba(255,255,255,.07);
+      border-radius: 10px; color: var(--text); font-size: .9rem; font-family: inherit;
+      padding: .78rem 1rem; transition: border-color .3s, box-shadow .3s; outline: none; direction: rtl;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(226,168,75,.1); }
+    select option { background: var(--bg3); }
+    textarea { resize: vertical; min-height: 110px; }
+    input[type="date"], input[type="time"] { color-scheme: dark; }
+    .submit-btn {
+      width: 100%; background: var(--accent); color: var(--bg);
+      border: none; padding: 1rem; border-radius: 30px;
+      font-size: 1rem; font-weight: 700; font-family: inherit; cursor: pointer;
+      margin-top: .5rem; transition: background .3s, transform .25s, box-shadow .3s;
+      box-shadow: 0 8px 30px rgba(226,168,75,.3); position: relative; overflow: hidden;
+    }
+    .submit-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent); transform: translateX(-100%); transition: transform .5s; }
+    .submit-btn:hover::after { transform: translateX(100%); }
+    .submit-btn:hover { background: var(--accent2); transform: translateY(-2px); box-shadow: 0 14px 40px rgba(226,168,75,.4); }
+    .success-box { display: none; text-align: center; padding: 2.5rem; background: rgba(45,212,191,.06); border: 1px solid rgba(45,212,191,.2); border-radius: 16px; }
+    .success-box h3 { color: var(--teal); font-size: 1.3rem; margin-bottom: .5rem; }
+    .success-box p { color: var(--muted); font-size: .9rem; }
+
+    /* ─── FOOTER ─── */
+    footer { background: #04050b; padding: 4.5rem 5% 2rem; border-top: 1px solid rgba(255,255,255,.04); }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1.6fr; gap: 3rem; margin-bottom: 3rem; }
+    .footer-brand .logo { margin-bottom: .9rem; }
+    .footer-brand p { color: var(--muted); font-size: .82rem; line-height: 1.9; max-width: 240px; }
+    .f-col h4 { font-size: .8rem; font-weight: 700; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 1.3rem; }
+    .f-col ul { list-style: none; display: flex; flex-direction: column; gap: .75rem; }
+    .f-col a { text-decoration: none; color: var(--muted); font-size: .83rem; transition: color .3s, padding-right .3s; display: inline-block; }
+    .f-col a:hover { color: var(--text); padding-right: 4px; }
+    .f-contact li { display: flex; align-items: flex-start; gap: .6rem; color: var(--muted); font-size: .82rem; margin-bottom: .75rem; }
+    .f-contact li span { color: var(--accent); flex-shrink: 0; font-size: .9rem; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,.04); padding-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+    .footer-bottom p { color: var(--muted); font-size: .77rem; }
+    .footer-bottom em { color: var(--accent); font-style: normal; }
+    .social-links { display: flex; gap: .7rem; }
+    .social-links a { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .8rem; text-decoration: none; transition: all .3s; }
+    .social-links a:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    /* ─── BACK TO TOP ─── */
+    #btt {
+      position: fixed; bottom: 2rem; left: 2rem; z-index: 900;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--bg3); border: 1px solid var(--border);
+      color: var(--accent); font-size: 1rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translateY(20px); transition: all .4s;
+    }
+    #btt.show { opacity: 1; transform: none; }
+    #btt:hover { background: var(--accent); color: var(--bg); transform: translateY(-3px); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(35px)}   to{opacity:1;transform:none} }
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-20px)}  to{opacity:1;transform:none} }
+    @keyframes fadeIn   { from{opacity:0} to{opacity:1} }
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s cubic-bezier(.4,0,.2,1), transform .8s cubic-bezier(.4,0,.2,1); }
+    .reveal.v { opacity: 1; transform: none; }
+    .reveal-l { opacity: 0; transform: translateX(30px); transition: opacity .8s, transform .8s; }
+    .reveal-l.v { opacity: 1; transform: none; }
+    .reveal-r { opacity: 0; transform: translateX(-30px); transition: opacity .8s, transform .8s; }
+    .reveal-r.v { opacity: 1; transform: none; }
+    .d1{transition-delay:.1s} .d2{transition-delay:.2s} .d3{transition-delay:.3s} .d4{transition-delay:.4s}
+
+    /* ─── MOBILE ─── */
+    @media(max-width:900px){
+      nav ul{display:none}
+      .stats-grid{grid-template-columns:repeat(2,1fr)}
+      .exp-grid,.footer-grid{grid-template-columns:1fr}
+      .chefs-grid{grid-template-columns:repeat(2,1fr)}
+      .reviews-grid{grid-template-columns:1fr}
+      .gallery-grid{grid-template-columns:repeat(2,1fr);grid-template-rows:auto}
+      .g-item:nth-child(1){grid-column:auto;grid-row:auto}
+    }
+    @media(max-width:600px){
+      .form-grid{grid-template-columns:1fr}
+      .fg.full{grid-column:auto}
+      .chefs-grid{grid-template-columns:1fr}
+      .footer-grid{grid-template-columns:1fr}
+      .footer-bottom{flex-direction:column;gap:1rem}
+    }
+  </style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- BACK TO TOP -->
+<button id="btt" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="logo"><em>لمسة</em> <span>شرقية</span></div>
+  <ul>
+    <li><a href="#menu">القائمة</a></li>
+    <li><a href="#experience">تجربتنا</a></li>
+    <li><a href="#gallery">المعرض</a></li>
+    <li><a href="#chefs">طاقمنا</a></li>
+    <li><a href="#testimonials">الضيوف</a></li>
+    <li><a href="#reservation" class="nav-cta">احجز طاولة</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-video-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-badge">مطعم راقٍ منذ 2008</div>
+    <h1>
+      تجربة <span class="accent-word">طعام</span>
+      <span class="line2">لا تُنسى</span>
+    </h1>
+    <p class="hero-sub">وصفات أصيلة تجمع بين عراقة الشرق وإبداع الطهاة المحترفين، في أجواء تحمل دفء البيت وفخامة المطاعم الراقية.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn-solid">استكشف القائمة</a>
+      <a href="#reservation" class="btn-ghost">احجز طاولتك</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    اكتشف
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span>مشويات على الفحم</span><span>حلويات شرقية</span><span>مأكولات بحرية طازجة</span>
+    <span>أجواء فاخرة</span><span>مكونات يومية طازجة</span><span>طهاة محترفون</span>
+    <span>مشويات على الفحم</span><span>حلويات شرقية</span><span>مأكولات بحرية طازجة</span>
+    <span>أجواء فاخرة</span><span>مكونات يومية طازجة</span><span>طهاة محترفون</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-grid">
+    <div class="stat-item reveal d1">
+      <div class="stat-num"><span class="count" data-to="120">0</span><span class="stat-suffix">+</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-label">صنف في القائمة</div>
+    </div>
+    <div class="stat-item reveal d2">
+      <div class="stat-num"><span class="count" data-to="16">0</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-label">سنة خبرة</div>
+    </div>
+    <div class="stat-item reveal d3">
+      <div class="stat-num"><span class="count" data-to="8">0</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-label">طهاة محترفون</div>
+    </div>
+    <div class="stat-item reveal d4">
+      <div class="stat-num"><span class="count" data-to="50">0</span><span class="stat-suffix">ك+</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat-label">ضيف سعيد</div>
+    </div>
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="sh reveal">
+    <div class="sh-tag">✦ قائمة الطعام ✦</div>
+    <h2>أشهى الأطباق</h2>
+    <p>مختارات يومية بمكونات طازجة مستوردة من أجود المصادر</p>
+    <div class="sh-line"><div class="sh-dot"></div></div>
+  </div>
+  <div class="menu-filters reveal">
+    <button class="flt active" data-cat="all">الكل</button>
+    <button class="flt" data-cat="hot">المشويات</button>
+    <button class="flt" data-cat="starter">المقبلات</button>
+    <button class="flt" data-cat="seafood">المأكولات البحرية</button>
+    <button class="flt" data-cat="dessert">الحلويات</button>
+    <button class="flt" data-cat="drink">المشروبات</button>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="exp-grid">
+    <div class="exp-mosaic reveal-r">
+      <img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?w=600&q=80" alt="مطبخنا" loading="lazy" />
+      <img src="https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400&q=80" alt="طبق" loading="lazy" />
+      <img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&q=80" alt="إفطار" loading="lazy" />
+    </div>
+    <div class="exp-text reveal-l">
+      <div class="sh" style="text-align:right">
+        <div class="sh-tag">✦ تجربتنا ✦</div>
+        <h2>أكثر من مجرد وجبة</h2>
+        <div class="sh-line" style="justify-content:flex-start"><div class="sh-dot"></div></div>
+      </div>
+      <ul class="feat-list">
+        <li class="feat-item"><div class="feat-icon">🔥</div><div class="feat-text"><strong>مشويات على الفحم الطبيعي</strong><p>نستخدم الفحم الطبيعي وأفضل أنواع الخشب لإعطاء النكهة الأصيلة.</p></div></li>
+        <li class="feat-item"><div class="feat-icon">🌿</div><div class="feat-text"><strong>مكونات طازجة يومياً</strong><p>نستقبل توريدات يومية من أجود المزارع المحلية والمستوردة.</p></div></li>
+        <li class="feat-item"><div class="feat-icon">👨‍🍳</div><div class="feat-text"><strong>طهاة من الدرجة الأولى</strong><p>فريقنا تدرّب في أعرق مطاعم العالم وعاد بأسرار النكهات.</p></div></li>
+        <li class="feat-item"><div class="feat-icon">🕌</div><div class="feat-text"><strong>أجواء شرقية أصيلة</strong><p>ديكور يحكي حكاية التراث العربي بلمسة عصرية راقية.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="sh reveal">
+    <div class="sh-tag">✦ المعرض ✦</div>
+    <h2>لحظات من مطبخنا</h2>
+    <p>نافذة صغيرة على عالمنا من الألوان والنكهات</p>
+    <div class="sh-line"><div class="sh-dot"></div></div>
+  </div>
+  <div class="gallery-grid reveal">
+    <div class="g-item"><img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80" alt="مطعم" loading="lazy"/><div class="g-overlay"><div class="g-label">صالة الاستقبال</div></div></div>
+    <div class="g-item"><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80" alt="مشاوي" loading="lazy"/><div class="g-overlay"><div class="g-label">مشاوي ملكية</div></div></div>
+    <div class="g-item"><img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=500&q=80" alt="حلويات" loading="lazy"/><div class="g-overlay"><div class="g-label">كنافة نابلسية</div></div></div>
+    <div class="g-item"><img src="https://images.unsplash.com/photo-1559847844-5315695dadae?w=500&q=80" alt="بحريات" loading="lazy"/><div class="g-overlay"><div class="g-label">بحريات طازجة</div></div></div>
+    <div class="g-item"><img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=500&q=80" alt="مقبلات" loading="lazy"/><div class="g-overlay"><div class="g-label">مقبلات شرقية</div></div></div>
+  </div>
+</section>
+
+<!-- CHEFS -->
+<section id="chefs">
+  <div class="sh reveal">
+    <div class="sh-tag">✦ طاقمنا ✦</div>
+    <h2>النجوم خلف الكواليس</h2>
+    <p>طهاة متخصصون يجمعون بين الشغف والاحتراف</p>
+    <div class="sh-line"><div class="sh-dot"></div></div>
+  </div>
+  <div class="chefs-grid">
+    <div class="chef-card reveal d1">
+      <div class="chef-avatar"><img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=400&q=80" alt="خالد" loading="lazy"/></div>
+      <div class="chef-name">خالد الأمين</div>
+      <div class="chef-role">رئيس الطهاة</div>
+      <div class="chef-bar-wrap">
+        <div class="chef-bar"><span>المشويات</span><div class="bar-bg"><div class="bar-fill" data-w="96"></div></div></div>
+        <div class="chef-bar"><span>الأرز</span><div class="bar-bg"><div class="bar-fill" data-w="88"></div></div></div>
+        <div class="chef-bar"><span>الحلويات</span><div class="bar-bg"><div class="bar-fill" data-w="72"></div></div></div>
+      </div>
+    </div>
+    <div class="chef-card reveal d2">
+      <div class="chef-avatar"><img src="https://images.unsplash.com/photo-1581299894007-aaa50297cf16?w=400&q=80" alt="ليلى" loading="lazy"/></div>
+      <div class="chef-name">ليلى الزهراء</div>
+      <div class="chef-role">طاهية الحلويات الشرقية</div>
+      <div class="chef-bar-wrap">
+        <div class="chef-bar"><span>الكنافة</span><div class="bar-bg"><div class="bar-fill" data-w="98"></div></div></div>
+        <div class="chef-bar"><span>البقلاوة</span><div class="bar-bg"><div class="bar-fill" data-w="94"></div></div></div>
+        <div class="chef-bar"><span>المعجنات</span><div class="bar-bg"><div class="bar-fill" data-w="85"></div></div></div>
+      </div>
+    </div>
+    <div class="chef-card reveal d3">
+      <div class="chef-avatar"><img src="https://images.unsplash.com/photo-1594744803329-e58b31de8bf5?w=400&q=80" alt="أحمد" loading="lazy"/></div>
+      <div class="chef-name">أحمد الرشيد</div>
+      <div class="chef-role">طاهي المأكولات البحرية</div>
+      <div class="chef-bar-wrap">
+        <div class="chef-bar"><span>السمك</span><div class="bar-bg"><div class="bar-fill" data-w="97"></div></div></div>
+        <div class="chef-bar"><span>الربيان</span><div class="bar-bg"><div class="bar-fill" data-w="90"></div></div></div>
+        <div class="chef-bar"><span>المحار</span><div class="bar-bg"><div class="bar-fill" data-w="82"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="sh reveal">
+    <div class="sh-tag">✦ آراء ضيوفنا ✦</div>
+    <h2>ما يقوله زوارنا</h2>
+    <p>تجارب حقيقية شاركها ضيوفنا الكرام</p>
+    <div class="sh-line"><div class="sh-dot"></div></div>
+  </div>
+  <div class="reviews-grid">
+    <div class="rev-card reveal d1">
+      <div class="rev-stars">★★★★★</div>
+      <p class="rev-text">تجربة لا تُوصف. الطعام كان على أعلى مستوى ممكن، والجو أجمل من أي مطعم زرته في حياتي. سأعود مراراً وتكراراً.</p>
+      <div class="rev-author"><div class="rev-avatar"><img src="https://i.pravatar.cc/80?img=11" alt=""/></div><div><div class="rev-name">محمد العتيبي</div><div class="rev-loc">الرياض</div></div></div>
+    </div>
+    <div class="rev-card reveal d2">
+      <div class="rev-stars">★★★★★</div>
+      <p class="rev-text">المشويات كانت خيال! النكهة أصيلة جداً وتذكّرني بأكل جدتي. والخدمة كانت رائعة ومحترمة طوال الوقت.</p>
+      <div class="rev-author"><div class="rev-avatar"><img src="https://i.pravatar.cc/80?img=5" alt=""/></div><div><div class="rev-name">سارة المطيري</div><div class="rev-loc">جدة</div></div></div>
+    </div>
+    <div class="rev-card reveal d3">
+      <div class="rev-stars">★★★★★</div>
+      <p class="rev-text">زرته لأول مرة مع العائلة ونتوقعنا التجربة العادية، لكن فاجئنا بكل شيء. الحلويات خاصةً كانت شيئاً آخر!</p>
+      <div class="rev-author"><div class="rev-avatar"><img src="https://i.pravatar.cc/80?img=20" alt=""/></div><div><div class="rev-name">فيصل البراهيم</div><div class="rev-loc">الكويت</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation">
+  <div class="res-wrap">
+    <div class="sh reveal">
+      <div class="sh-tag">✦ الحجز ✦</div>
+      <h2>احجز طاولتك الآن</h2>
+      <p>نضمن لك أفضل تجربة — سيتواصل معك فريقنا لتأكيد الحجز</p>
+      <div class="sh-line"><div class="sh-dot"></div></div>
+    </div>
+    <div class="form-card reveal">
+      <form id="resForm">
+        <div class="form-grid">
+          <div class="fg"><label>الاسم الكريم</label><input type="text" placeholder="اسمك الكريم" required /></div>
+          <div class="fg"><label>رقم الجوال</label><input type="tel" placeholder="+966 5X XXX XXXX" required /></div>
+          <div class="fg"><label>التاريخ</label><input type="date" required /></div>
+          <div class="fg"><label>الوقت</label><input type="time" required /></div>
+          <div class="fg">
+            <label>عدد الأشخاص</label>
+            <select><option>1 شخص</option><option>2 شخصان</option><option selected>3–4 أشخاص</option><option>5–6 أشخاص</option><option>7–8 أشخاص</option><option>أكثر من 8</option></select>
+          </div>
+          <div class="fg">
+            <label>نوع المناسبة</label>
+            <select><option>عشاء عادي</option><option>عيد ميلاد</option><option>ذكرى سنوية</option><option>اجتماع عمل</option><option>حفل خاص</option></select>
+          </div>
+          <div class="fg full"><label>ملاحظات خاصة (اختياري)</label><textarea placeholder="أي طلبات خاصة أو حساسية غذائية..."></textarea></div>
+        </div>
+        <button type="submit" class="submit-btn">تأكيد الحجز ✦</button>
+      </form>
+      <div class="success-box" id="successBox">
+        <h3>✓ تم الحجز بنجاح!</h3>
+        <p>سيتواصل معك فريقنا خلال 24 ساعة لتأكيد الحجز.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand f-col">
+      <div class="logo"><em>لمسة</em> <span>شرقية</span></div>
+      <p>مطعم راقٍ يجمع بين أصالة المطبخ الشرقي وفن الطهي الحديث، في أجواء تجعل كل وجبة ذكرى لا تُنسى.</p>
+    </div>
+    <div class="f-col">
+      <h4>روابط</h4>
+      <ul>
+        <li><a href="#hero">الرئيسية</a></li>
+        <li><a href="#menu">القائمة</a></li>
+        <li><a href="#gallery">المعرض</a></li>
+        <li><a href="#chefs">طاقمنا</a></li>
+        <li><a href="#reservation">الحجز</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>أوقات العمل</h4>
+      <ul>
+        <li><a>السبت – الأربعاء</a></li>
+        <li><a>١٢:٠٠ – ١٢:٠٠ ص</a></li>
+        <li><a>الخميس – الجمعة</a></li>
+        <li><a>١٢:٠٠ – ٢:٠٠ ص</a></li>
+      </ul>
+    </div>
+    <div class="f-col">
+      <h4>تواصل معنا</h4>
+      <ul class="f-contact">
+        <li><span>📍</span> حي النخيل، الرياض</li>
+        <li><span>📞</span> +966 11 234 5678</li>
+        <li><span>✉️</span> info@lamasah.com</li>
+        <li><span>📱</span> @lamasah_ksa</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>جميع الحقوق محفوظة © 2025 — مطعم <em>لمسة شرقية</em></p>
+    <div class="social-links">
+      <a href="#">𝕏</a>
+      <a href="#">f</a>
+      <a href="#">in</a>
+      <a href="#">▶</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── DISHES DATA ──
+const dishes = [
+  {id:1,name:'مشاوي مختلطة ملكية',price:185,cat:'hot',tag:'الأكثر طلباً',rating:'4.9',desc:'تشكيلة من أفضل قطع اللحم والدجاج والكفتة المشوية على الفحم الطبيعي.',img:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=500&q=80'},
+  {id:2,name:'ربيان مشوي بالثوم',price:145,cat:'seafood',tag:'جديد',rating:'4.8',desc:'ربيان طازج كبير الحجم متبّل بالثوم والليمون والأعشاب الإيطالية.',img:'https://images.unsplash.com/photo-1559847844-5315695dadae?w=500&q=80'},
+  {id:3,name:'حمص بالثوم المحمّر',price:38,cat:'starter',tag:'',rating:'4.7',desc:'حمص كريمي ناعم بزيت الزيتون الخام والثوم المحمص وبقدونس طازج.',img:'https://images.unsplash.com/photo-1529488003498-38a5b8b8f3b3?w=500&q=80'},
+  {id:4,name:'أم علي بالقشطة',price:52,cat:'dessert',tag:'المفضل',rating:'5.0',desc:'حلوى الأم علي الكلاسيكية بالمكسرات وقشطة طازجة كثيفة.',img:'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500&q=80'},
+  {id:5,name:'عصير رمان طازج',price:28,cat:'drink',tag:'',rating:'4.6',desc:'رمان طازج معصور لحظياً مع نعناع وبذور الرمان اللامعة.',img:'https://images.unsplash.com/photo-1604176354204-9268737828e4?w=500&q=80'},
+  {id:6,name:'سيف مع كفتة البحر',price:165,cat:'seafood',tag:'',rating:'4.8',desc:'سمك السيف الطازج مع كفتة الروبيان والصلصة البيضاء المميزة.',img:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=500&q=80'},
+  {id:7,name:'فتة بالخرفان',price:95,cat:'hot',tag:'الكلاسيك',rating:'4.9',desc:'فتة خروف بالخبز المقرمش والأرز واللبن والصنوبر المحمّص.',img:'https://images.unsplash.com/photo-1504544750208-dc0358e63f7f?w=500&q=80'},
+  {id:8,name:'مقبلات شرقية متنوعة',price:65,cat:'starter',tag:'',rating:'4.7',desc:'تشكيلة من المقبلات الشرقية: متبّل، ورق عنب، كبة مقلية، وتبولة.',img:'https://images.unsplash.com/photo-1544025162-d76694265947?w=500&q=80'},
+  {id:9,name:'كنافة نابلسية أصلية',price:45,cat:'dessert',tag:'جديد',rating:'5.0',desc:'كنافة بالجبنة النابلسية الأصيلة وعجينة الكنافة الخشنة بالقطر.',img:'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=500&q=80'},
+];
+
+function renderMenu(cat) {
+  const grid = document.getElementById('menuGrid');
+  const list = cat === 'all' ? dishes : dishes.filter(d => d.cat === cat);
+  grid.innerHTML = list.map((d,i) => `
+    <div class="dish-card" style="transition-delay:${i*80}ms">
+      <div class="dish-img">
+        <img src="${d.img}" alt="${d.name}" loading="lazy"/>
+        ${d.tag ? `<div class="dish-tag">${d.tag}</div>` : ''}
+        <div class="dish-rating">★ ${d.rating}</div>
+      </div>
+      <div class="dish-body">
+        <div class="dish-name">${d.name}</div>
+        <div class="dish-desc">${d.desc}</div>
+        <div class="dish-foot">
+          <div class="dish-price">${d.price} ر.س <small>/ للشخص</small></div>
+          <button class="add-btn" onclick="addDish(this)">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  requestAnimationFrame(() => {
+    grid.querySelectorAll('.dish-card').forEach((c,i) => setTimeout(() => c.classList.add('show'), i*80));
+  });
+}
+
+function addDish(btn) {
+  btn.innerHTML = '✓'; btn.classList.add('added');
+  setTimeout(() => { btn.innerHTML = '+'; btn.classList.remove('added'); }, 1500);
+}
+
+document.querySelectorAll('.flt').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.flt').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderMenu(b.dataset.cat);
+  });
+});
+
+// ── SCROLL ──
+window.addEventListener('scroll', () => {
+  const s = scrollY, h = document.body.scrollHeight - innerHeight;
+  document.getElementById('prog').style.width = (s/h*100)+'%';
+  document.getElementById('nav').classList.toggle('scrolled', s > 60);
+  document.getElementById('btt').classList.toggle('show', s > 500);
+}, {passive:true});
+
+// ── REVEAL ──
+function reveal() {
+  document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el => {
+    if (el.getBoundingClientRect().top < innerHeight * .92) el.classList.add('v');
+  });
+}
+window.addEventListener('scroll', reveal, {passive:true});
+reveal();
+
+// ── COUNTER ──
+function animateCounter(el) {
+  const target = +el.dataset.to, dur = 1800;
+  let start = null;
+  const step = ts => {
+    if (!start) start = ts;
+    const p = Math.min((ts-start)/dur, 1);
+    el.textContent = Math.floor(p * target);
+    if (p < 1) requestAnimationFrame(step); else el.textContent = target;
+  };
+  requestAnimationFrame(step);
+}
+const cio = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { animateCounter(e.target); cio.unobserve(e.target); } });
+}, {threshold:.5});
+document.querySelectorAll('.count').forEach(el => cio.observe(el));
+
+// ── SKILL BARS ──
+const bio = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.style.width = e.target.dataset.w + '%'; bio.unobserve(e.target); } });
+}, {threshold:.4});
+document.querySelectorAll('.bar-fill').forEach(b => bio.observe(b));
+
+// ── PARTICLES ──
+const pc = document.getElementById('particles');
+for (let i = 0; i < 18; i++) {
+  const p = document.createElement('div'); p.className = 'particle';
+  const size = Math.random()*3+1.5;
+  p.style.cssText = `
+    width:${size}px;height:${size}px;
+    left:${Math.random()*100}%;
+    background:${Math.random()>.5 ? 'rgba(226,168,75,':'rgba(45,212,191,'}${Math.random()*.3+.1})};
+    --dur:${Math.random()*10+8}s;
+    --delay:${Math.random()*10}s;
+    --op:${Math.random()*.2+.1};
+  `;
+  pc.appendChild(p);
+}
+
+// ── FORM ──
+document.getElementById('resForm').addEventListener('submit', e => {
+  e.preventDefault();
+  e.target.style.display = 'none';
+  document.getElementById('successBox').style.display = 'block';
+});
+
+// ── INIT ──
+renderMenu('all');
+</script>
+</body>
+</html>
